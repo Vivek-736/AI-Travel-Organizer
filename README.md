@@ -14,7 +14,7 @@ VagaBond is a cutting-edge AI-powered travel organizer that transforms the way y
 
 ## 🛠️ Tech Stack
 
-- **Framework:** Next.js 115
+- **Framework:** Next.js 15
 - **Styling:** Tailwind CSS
 - **Database:** Convex
 - **Authentication:** Clerk Auth
@@ -22,12 +22,6 @@ VagaBond is a cutting-edge AI-powered travel organizer that transforms the way y
 - **Deployment:** Vercel
 
 ## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js 18+ 
-- npm or yarn
-- PostgreSQL database
 
 ### Installation
 
