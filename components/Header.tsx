@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Button } from './ui/button'
+import { SignInButton } from '@clerk/nextjs';
 
 const MenuOptions = [
     {
@@ -38,7 +39,9 @@ const Header = () => {
                     </Link>
                 ))}
             </div>
-            <Button className='hidden md:block cursor-pointer'>Get Started</Button>
+            <SignInButton mode='modal'>
+                <Button className='hidden md:block cursor-pointer'>Get Started</Button>
+            </SignInButton>
             
             <button name='menu-toggle' title='Menu Toggle'
                 className='md:hidden flex flex-col justify-center items-center'
@@ -57,7 +60,9 @@ const Header = () => {
                             </h2>
                         </Link>
                     ))}
-                    <Button onClick={() => setIsOpen(false)}>Get Started</Button>
+                    <SignInButton mode='modal'>
+                        <Button onClick={() => setIsOpen(false)}>Get Started</Button>
+                    </SignInButton>
                 </div>
             )}
         </div>
