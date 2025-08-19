@@ -1,7 +1,5 @@
 # 🌍 VagaBond - AI Travel Organizer
 
-> *Your intelligent companion for seamless travel planning* ✈️
-
 ## 🚀 Overview
 
 VagaBond is a cutting-edge AI-powered travel organizer that transforms the way you plan your adventures. Built with Next.js, this platform leverages artificial intelligence to create personalized itineraries, find the best deals, and organize every aspect of your journey.
@@ -56,6 +54,4 @@ npm run dev
 
 5. Open [http://localhost:3000](http://localhost:3000) in your browser
 
-## 🤝 Contributing
-
-We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.md) for details.
+> *Your intelligent companion for seamless travel planning* ✈️
