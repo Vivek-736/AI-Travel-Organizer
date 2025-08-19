@@ -46,6 +46,6 @@ cp .env.example .env.local
 npm run dev
 ```
 
-5. Open [http://localhost:3000](http://localhost:3000) in your browser
+---
 
 > *Your intelligent companion for seamless travel planning* ✈️
