@@ -54,8 +54,8 @@ const Hero = () => {
                             placeholder='Create a trip from Vizag to Hyderabad'
                             className='w-full h-28 bg-transparent border-none focus-visible:ring-0 shadow-none resize-none'
                         />
-                        <Button size={'icon'} className='absolute bottom-6 right-6 cursor-pointer hover:bg-blue-800'>
-                            <Send className='h-4 w-4' onClick={() => onSend()} />
+                        <Button size={'icon'} className='absolute bottom-6 right-6 cursor-pointer hover:bg-blue-800' onClick={() => onSend()}>
+                            <Send className='h-4 w-4' />
                         </Button>
                     </div>
                 </div>
