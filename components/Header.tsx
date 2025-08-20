@@ -40,7 +40,7 @@ const Header = () => {
                 ))}
             </div>
             <SignInButton mode='modal'>
-                <Button className='hidden md:block cursor-pointer'>Get Started</Button>
+                <Button className='hidden md:block cursor-pointer hover:bg-gradient-to-t hover:to-blue-500 hover:from-blue-400'>Get Started</Button>
             </SignInButton>
             
             <button name='menu-toggle' title='Menu Toggle'
