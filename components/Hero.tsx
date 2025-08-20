@@ -5,17 +5,13 @@ import { Textarea } from './ui/textarea'
 import { Button } from './ui/button'
 import { ArrowDown, Globe2, Hotel, Landmark, Plane, Send } from 'lucide-react'
 import HeroVideoDialog from './magicui/hero-video-dialog'
-import { useUser } from '@clerk/nextjs'
-import { useRouter } from 'next/navigation'
+import { SignInButton, useUser } from '@clerk/nextjs'
 
 const Hero = () => {
     const { user } = useUser();
-    const router = useRouter();
 
     const onSend = () => {
-        if(!user) {
-            router.push('/sign-in');
-        }
+        console.log('Send button clicked');
     }
 
     const suggestions = [
@@ -54,9 +50,17 @@ const Hero = () => {
                             placeholder='Create a trip from Vizag to Hyderabad'
                             className='w-full h-28 bg-transparent border-none focus-visible:ring-0 shadow-none resize-none'
                         />
-                        <Button size={'icon'} className='absolute bottom-6 right-6 cursor-pointer hover:bg-blue-800' onClick={() => onSend()}>
-                            <Send className='h-4 w-4' />
-                        </Button>
+                        {user ? (
+                            <Button size={'icon'} className='absolute bottom-6 right-6 cursor-pointer hover:bg-blue-800' onClick={() => onSend()}>
+                                <Send className='h-4 w-4' />
+                            </Button>
+                        ) : (
+                            <SignInButton mode='modal'>
+                                <Button size={'icon'} className='absolute bottom-6 right-6 cursor-pointer hover:bg-blue-800'>
+                                    <Send className='h-4 w-4' />
+                                </Button>
+                            </SignInButton>
+                        )}
                     </div>
                 </div>
 
