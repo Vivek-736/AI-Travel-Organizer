@@ -4,7 +4,7 @@ import React, { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Button } from './ui/button'
-import { SignInButton } from '@clerk/nextjs';
+import { SignInButton, useUser } from '@clerk/nextjs';
 
 const MenuOptions = [
     {
@@ -22,6 +22,7 @@ const MenuOptions = [
 ]
 
 const Header = () => {
+    const { user } = useUser();
     const [isOpen, setIsOpen] = useState(false);
 
     return (
@@ -39,9 +40,16 @@ const Header = () => {
                     </Link>
                 ))}
             </div>
-            <SignInButton mode='modal'>
-                <Button className='hidden md:block cursor-pointer hover:bg-gradient-to-t hover:to-blue-500 hover:from-blue-400'>Get Started</Button>
-            </SignInButton>
+            {!user ? (
+                <SignInButton mode='modal'>
+                    <Button className='cursor-pointer'>Get Started</Button>
+                </SignInButton>) : (
+                <Link href='/create-trip'>
+                    <Button className='cursor-pointer'>
+                        Create New Trip
+                    </Button>
+                </Link>
+            )}
             
             <button name='menu-toggle' title='Menu Toggle'
                 className='md:hidden flex flex-col justify-center items-center'
@@ -60,9 +68,16 @@ const Header = () => {
                             </h2>
                         </Link>
                     ))}
+                    {!user ? (
                     <SignInButton mode='modal'>
-                        <Button onClick={() => setIsOpen(false)}>Get Started</Button>
-                    </SignInButton>
+                        <Button>Get Started</Button>
+                    </SignInButton>) : (
+                        <Link href='/create-trip'>
+                            <Button>
+                                Create New Trip
+                            </Button>
+                        </Link>
+                    )}
                 </div>
             )}
         </div>
