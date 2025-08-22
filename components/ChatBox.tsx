@@ -5,10 +5,15 @@ import { Textarea } from './ui/textarea'
 import { Button } from './ui/button'
 import { Loader, Send, AlertCircle } from 'lucide-react'
 import axios from 'axios'
+import GroupSizeUi from './GroupSizeUi';
+import BudgetUi from './BudgetUi';
+import TripDurationUi from './TripDurationUi';
+import FinalUi from './FinalUi';
 
 type Message = {
     role: string;
     content: string;
+    ui?: string;
 }
 
 const ChatBox = () => {
@@ -17,16 +22,17 @@ const ChatBox = () => {
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
 
-    const onSend = async () => {
-        if(!userInput?.trim()) return;
+    const onSend = async (customInput?: string) => {
+        const inputToSend = customInput || userInput;
+        if(!inputToSend?.trim()) return;
+        
         setLoading(true);
         setError(null);
-        const currentInput = userInput;
         setUserInput('');
         
         const newMsg: Message = {
             role: 'user',
-            content: currentInput
+            content: inputToSend
         }
         
         setMessages((prev: Message[]) => [...prev, newMsg]);
@@ -42,7 +48,8 @@ const ChatBox = () => {
 
             setMessages((prev: Message[]) => [...prev, {
                 role: 'assistant',
-                content: result.data.resp
+                content: result?.data?.resp,
+                ui: result?.data?.ui
             }]);
 
             console.log('Response:', result.data);
@@ -70,7 +77,9 @@ const ChatBox = () => {
                 content: `❌ ${errorMessage}`
             }]);
 
-            setUserInput(currentInput);
+            if (!customInput) {
+                setUserInput(inputToSend);
+            }
         } finally {
             setLoading(false);
         }
@@ -80,6 +89,25 @@ const ChatBox = () => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
             onSend();
+        }
+    }
+
+    const handleUISelection = (selectedValue: string) => {
+        onSend(selectedValue);
+    }
+
+    const RenderGenerativeUI = (ui: string) => {
+        switch(ui) {
+            case 'budget':
+                return <BudgetUi onSelectedOption={handleUISelection} />
+            case 'groupSize':
+                return <GroupSizeUi onSelectedOption={handleUISelection} />
+            case 'TripDuration':
+                return <TripDurationUi onSelectedOption={handleUISelection} />
+            case 'Final':
+                return <FinalUi onSelectedOption={handleUISelection} />
+            default:
+                return null;
         }
     }
 
@@ -119,13 +147,14 @@ const ChatBox = () => {
                         </div>
                     ) : (
                         <div className='flex justify-start' key={index}>
-                            <div className={`max-w-lg px-4 py-2 rounded-lg ${
+                            <div className={`max-w-2xl px-4 py-2 rounded-lg ${
                                 isError 
                                     ? 'bg-red-100 text-red-800 border border-red-200' 
                                     : 'bg-gray-200 text-black'
                             }`}>
                                 {isError && <AlertCircle className="inline w-4 h-4 mr-2" />}
                                 {msg.content}
+                                {!isError && RenderGenerativeUI(msg.ui ?? '')}
                             </div>
                         </div>
                     )
@@ -173,7 +202,7 @@ const ChatBox = () => {
                     <Button 
                         size={'icon'} 
                         className='absolute bottom-6 right-6 cursor-pointer hover:bg-blue-800 disabled:opacity-50' 
-                        onClick={onSend}
+                        onClick={() => onSend()}
                         disabled={loading || !userInput.trim()}
                     >
                         {loading ? <Loader className='h-4 w-4 animate-spin' /> : <Send className='h-4 w-4' />}
