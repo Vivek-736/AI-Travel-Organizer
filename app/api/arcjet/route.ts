@@ -8,7 +8,7 @@ const aj = arcjet({
       mode: "LIVE",
       characteristics: ["userId"],
       refillRate: 5,
-      interval: 10,
+      interval: 86400,
       capacity: 10
     }),
   ],
