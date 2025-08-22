@@ -1,40 +1,184 @@
 'use client';
 
-import React from 'react'
+import React, { useState } from 'react'
 import { Textarea } from './ui/textarea'
 import { Button } from './ui/button'
-import { Send } from 'lucide-react'
+import { Loader, Send, AlertCircle } from 'lucide-react'
+import axios from 'axios'
+
+type Message = {
+    role: string;
+    content: string;
+}
 
 const ChatBox = () => {
-    const onSend = () => {
+    const [messages, setMessages] = useState<Message[]>([]);
+    const [userInput, setUserInput] = useState<string>("");
+    const [loading, setLoading] = useState<boolean>(false);
+    const [error, setError] = useState<string | null>(null);
 
+    const onSend = async () => {
+        if(!userInput?.trim()) return;
+        setLoading(true);
+        setError(null);
+        const currentInput = userInput;
+        setUserInput('');
+        
+        const newMsg: Message = {
+            role: 'user',
+            content: currentInput
+        }
+        
+        setMessages((prev: Message[]) => [...prev, newMsg]);
+
+        try {
+            const result = await axios.post('/api/aimodal', {
+                message: [...messages, newMsg]
+            });
+
+            if (result.data.error) {
+                throw new Error(result.data.error);
+            }
+
+            setMessages((prev: Message[]) => [...prev, {
+                role: 'assistant',
+                content: result.data.resp
+            }]);
+
+            console.log('Response:', result.data);
+            
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        } catch (error: any) {
+            console.error('Chat error:', error);
+            
+            let errorMessage = "Something went wrong. Please try again.";
+            
+            if (error.response?.status === 503) {
+                errorMessage = "The AI service is temporarily busy. Please try again in a moment.";
+            } else if (error.response?.status === 429) {
+                errorMessage = "Too many requests. Please wait a moment before trying again.";
+            } else if (error.response?.data?.error) {
+                errorMessage = error.response.data.error;
+            } else if (error.message) {
+                errorMessage = error.message;
+            }
+            
+            setError(errorMessage);
+
+            setMessages((prev: Message[]) => [...prev, {
+                role: 'assistant',
+                content: `❌ ${errorMessage}`
+            }]);
+
+            setUserInput(currentInput);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            onSend();
+        }
+    }
+
+    const retryLastMessage = () => {
+        if (messages.length > 0 && messages[messages.length - 1].role === 'user') {
+            const lastUserMessage = messages[messages.length - 1].content;
+            setUserInput(lastUserMessage);
+            setMessages(prev => {
+                const filtered = prev.slice(0, -1);
+                if (filtered.length > 0 && filtered[filtered.length - 1].content.startsWith('❌')) {
+                    return filtered.slice(0, -1);
+                }
+                return filtered;
+            });
+        }
     }
 
     return (
         <div className='flex flex-col h-[85vh]'>
-            <section className='flex-1 overflow-y-auto p-4'>
-                <div className='flex justify-end mt-2'>
-                    <div className='max-w-lg bg-primary text-white px-4 py-2 rounded-lg'>
-                        User Message
+            <section className='flex-1 overflow-y-auto p-4 space-y-2'>
+                {messages.length === 0 && (
+                    <div className='flex justify-center items-center h-full text-gray-500'>
+                        <div className='text-center'>
+                            <p className='text-lg mb-2'>👋 Welcome to <span className='font-semibold text-blue-400'>VagaBond!</span></p>
+                            <p>Tell me where you&apos;d like to go and I&apos;ll help you plan your trip.</p>
+                        </div>
                     </div>
-                </div>
-                <div className='flex justify-start mt-2'>
-                    <div className='max-w-lg bg-gray-200 text-black px-4 py-2 rounded-lg'>
-                        AI Agent Message
+                )}
+                
+                {messages.map((msg: Message, index) => {
+                    const isError = msg.content.startsWith('❌');
+                    return msg.role === 'user' ? (
+                        <div className='flex justify-end' key={index}>
+                            <div className='max-w-lg bg-primary text-white px-4 py-2 rounded-lg'>
+                                {msg.content}
+                            </div>
+                        </div>
+                    ) : (
+                        <div className='flex justify-start' key={index}>
+                            <div className={`max-w-lg px-4 py-2 rounded-lg ${
+                                isError 
+                                    ? 'bg-red-100 text-red-800 border border-red-200' 
+                                    : 'bg-gray-200 text-black'
+                            }`}>
+                                {isError && <AlertCircle className="inline w-4 h-4 mr-2" />}
+                                {msg.content}
+                            </div>
+                        </div>
+                    )
+                })}
+
+                {loading && (
+                    <div className='flex justify-start'>
+                        <div className='max-w-lg bg-gray-200 text-black px-4 py-2 rounded-lg flex items-center'>
+                            <Loader className='animate-spin w-4 h-4 mr-2' />
+                            Thinking...
+                        </div>
                     </div>
-                </div>
+                )}
             </section>
+
+            {error && (
+                <div className='px-4 py-2 bg-red-50 border-l-4 border-red-400 mx-4'>
+                    <div className='flex items-center justify-between'>
+                        <div className='flex items-center'>
+                            <AlertCircle className="w-4 h-4 text-red-400 mr-2" />
+                            <span className='text-red-700 text-sm'>{error}</span>
+                        </div>
+                        <Button 
+                            variant="outline" 
+                            size="sm" 
+                            onClick={retryLastMessage}
+                            className="ml-2"
+                        >
+                            Retry
+                        </Button>
+                    </div>
+                </div>
+            )}
 
             <section className='p-4'>
                 <div className='border rounded-2xl shadow-blue-400 shadow-[0_0_15px] p-4 relative'>
-                        <Textarea 
-                            placeholder='Create a trip from Vizag to Hyderabad'
-                            className='w-full h-28 bg-transparent border-none focus-visible:ring-0 shadow-none resize-none'
-                        />
-                        <Button size={'icon'} className='absolute bottom-6 right-6 cursor-pointer hover:bg-blue-800' onClick={() => onSend()}>
-                            <Send className='h-4 w-4' />
-                        </Button>
-                    </div>
+                    <Textarea 
+                        placeholder='Create a trip from Vizag to Hyderabad'
+                        className='w-full h-28 bg-transparent border-none focus-visible:ring-0 shadow-none resize-none'
+                        onChange={(e) => setUserInput(e.target.value)}
+                        value={userInput}
+                        onKeyPress={handleKeyPress}
+                        disabled={loading}
+                    />
+                    <Button 
+                        size={'icon'} 
+                        className='absolute bottom-6 right-6 cursor-pointer hover:bg-blue-800 disabled:opacity-50' 
+                        onClick={onSend}
+                        disabled={loading || !userInput.trim()}
+                    >
+                        {loading ? <Loader className='h-4 w-4 animate-spin' /> : <Send className='h-4 w-4' />}
+                    </Button>
+                </div>
             </section>
         </div>
     )
