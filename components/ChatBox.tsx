@@ -98,10 +98,10 @@ const ChatBox = () => {
     }
 
     return (
-        <div className='flex flex-col h-[85vh]'>
+        <div className='flex flex-col h-full md:h-[85vh]'>
             <section className='flex-1 overflow-y-auto p-4 space-y-2'>
                 {messages.length === 0 && (
-                    <div className='flex justify-center items-center h-full text-gray-500'>
+                    <div className='flex justify-center items-center h-full text-gray-500 p-4'>
                         <div className='text-center'>
                             <p className='text-lg mb-2'>👋 Welcome to <span className='font-semibold text-blue-400'>VagaBond!</span></p>
                             <p>Tell me where you&apos;d like to go and I&apos;ll help you plan your trip.</p>
@@ -163,8 +163,8 @@ const ChatBox = () => {
             <section className='p-4'>
                 <div className='border rounded-2xl shadow-blue-400 shadow-[0_0_15px] p-4 relative'>
                     <Textarea 
-                        placeholder='Create a trip from Vizag to Hyderabad'
-                        className='w-full h-28 bg-transparent border-none focus-visible:ring-0 shadow-none resize-none'
+                        placeholder='Type something .......'
+                        className='w-full md:text-lg text-xs h-28 bg-transparent border-none focus-visible:ring-0 shadow-none resize-none'
                         onChange={(e) => setUserInput(e.target.value)}
                         value={userInput}
                         onKeyPress={handleKeyPress}
