@@ -6,12 +6,14 @@ import { Button } from './ui/button'
 import { ArrowDown, Globe2, Hotel, Landmark, Plane, Send } from 'lucide-react'
 import HeroVideoDialog from './magicui/hero-video-dialog'
 import { SignInButton, useUser } from '@clerk/nextjs'
+import { useRouter } from 'next/navigation';
 
 const Hero = () => {
     const { user } = useUser();
+    const router = useRouter();
 
     const onSend = () => {
-        console.log('Send button clicked');
+        router.push('/create-trip');
     }
 
     const suggestions = [

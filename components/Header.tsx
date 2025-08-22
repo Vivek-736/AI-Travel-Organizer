@@ -42,11 +42,11 @@ const Header = () => {
             </div>
             {!user ? (
                 <SignInButton mode='modal'>
-                    <Button className='cursor-pointer'>Get Started</Button>
+                    <Button className='cursor-pointer md:block hidden'>Get Started</Button>
                 </SignInButton>) : (
                 <Link href='/create-trip'>
-                    <Button className='cursor-pointer'>
-                        Create New Trip
+                    <Button className='cursor-pointer md:block hidden'>
+                        Create Trip
                     </Button>
                 </Link>
             )}
@@ -74,7 +74,7 @@ const Header = () => {
                     </SignInButton>) : (
                         <Link href='/create-trip'>
                             <Button>
-                                Create New Trip
+                                Create Trip
                             </Button>
                         </Link>
                     )}
