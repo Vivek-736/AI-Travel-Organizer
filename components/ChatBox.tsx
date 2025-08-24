@@ -115,7 +115,7 @@ const ChatBox = () => {
 
     useEffect(() => {
         const lastMsg = messages[messages.length - 1];
-        if(lastMsg.ui == 'Final') {
+        if(lastMsg?.ui == 'Final') {
             setIsFinal(true);
             onSend();
         }
