@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Textarea } from './ui/textarea'
 import { Button } from './ui/button'
 import { Loader, Send, AlertCircle } from 'lucide-react'
@@ -21,6 +21,7 @@ const ChatBox = () => {
     const [userInput, setUserInput] = useState<string>("");
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
+    const [isFinal, setIsFinal] = useState<boolean>(false);
 
     const onSend = async (customInput?: string) => {
         const inputToSend = customInput || userInput;
@@ -39,7 +40,8 @@ const ChatBox = () => {
 
         try {
             const result = await axios.post('/api/aimodal', {
-                message: [...messages, newMsg]
+                message: [...messages, newMsg],
+                isFinal: isFinal
             });
 
             if (result.data.error) {
@@ -110,6 +112,15 @@ const ChatBox = () => {
                 return null;
         }
     }
+
+    useEffect(() => {
+        const lastMsg = messages[messages.length - 1];
+        if(lastMsg.ui == 'Final') {
+            setIsFinal(true);
+            onSend();
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [messages]);
 
     const retryLastMessage = () => {
         if (messages.length > 0 && messages[messages.length - 1].role === 'user') {
