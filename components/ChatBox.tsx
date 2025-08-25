@@ -48,7 +48,8 @@ const ChatBox = () => {
                 throw new Error(result.data.error);
             }
 
-            setMessages((prev: Message[]) => [...prev, {
+            // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+            !isFinal && setMessages((prev: Message[]) => [...prev, {
                 role: 'assistant',
                 content: result?.data?.resp,
                 ui: result?.data?.ui
@@ -115,12 +116,55 @@ const ChatBox = () => {
 
     useEffect(() => {
         const lastMsg = messages[messages.length - 1];
-        if(lastMsg?.ui == 'Final') {
+        if (lastMsg?.ui == 'Final' && !isFinal) {
             setIsFinal(true);
-            onSend();
+            setLoading(true);
+            setError(null);
+
+            const finalMsg = {
+            role: 'user',
+            content: 'Okay Great!',
+            };
+            const newMessages = [...messages, finalMsg];
+            setMessages(newMessages);
+
+            axios.post('/api/aimodal', {
+            message: newMessages,
+            isFinal: true
+            })
+            .then(result => {
+                if (result.data.error) throw new Error(result.data.error);
+
+                setMessages(prev => [...prev, {
+                role: 'assistant',
+                content: result?.data?.resp,
+                ui: result?.data?.ui
+                }]);
+                console.log('Trip Plan:', result.data);
+            })
+            .catch(error => {
+                let errorMessage = "Something went wrong. Please try again.";
+                if (error.response?.status === 503) {
+                errorMessage = "The AI service is temporarily busy. Please try again in a moment.";
+                } else if (error.response?.status === 429) {
+                errorMessage = "Too many requests. Please wait a moment before trying again.";
+                } else if (error.response?.data?.error) {
+                errorMessage = error.response.data.error;
+                } else if (error.message) {
+                errorMessage = error.message;
+                }
+                setError(errorMessage);
+                setMessages(prev => [...prev, {
+                role: 'assistant',
+                content: `❌ ${errorMessage}`
+                }]);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [messages]);
+    }, [messages, isFinal]);
+
 
     const retryLastMessage = () => {
         if (messages.length > 0 && messages[messages.length - 1].role === 'user') {

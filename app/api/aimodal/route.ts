@@ -31,6 +31,55 @@ Once all required information is collected, generate and return a strict JSON re
   "ui": "budget/groupSize/TripDuration/Final"
 }`;
 
+const FINAL_PROMPT = `Generate Travel Plan with given details, give me Hotels options list with Hotel address, Price, hotel image url, geo coordinates, rating, descriptions and suggest itinerary with Geo Coordinates, Place address, ticket Pricing, Time travel each of the location, with each day's plan.
+
+Output Schema:
+{
+  "trip_plan": {
+    "destination": "string",
+    "duration": "string",
+    "origin": "string",
+    "budget": "string",
+    "group_size": "string",
+    "hotels": [
+      {
+        "hotel_name": "string",
+        "hotel_address": "string",
+        "price_per_night": "string",
+        "hotel_image_url": "string",
+        "geo_coordinates": {
+          "latitude": "number",
+          "longitude": "number"
+        },
+        "rating": "number",
+        "description": "string"
+      }
+    ],
+    "itinerary": [
+      {
+        "day": "number",
+        "day_plan": "string",
+        "best_time_to_visit_day": "string",
+        "activities": [
+          {
+            "place_name": "string",
+            "place_details": "string",
+            "place_image_url": "string",
+            "geo_coordinates": {
+              "latitude": "number",
+              "longitude": "number"
+            },
+            "place_address": "string",
+            "ticket_pricing": "string",
+            "time_travel_each_location": "string",
+            "best_time_to_visit": "string"
+          }
+        ]
+      }
+    ]
+  }
+}`;
+
 async function retryWithBackoff<T>(
     fn: () => Promise<T>,
     maxRetries: number = 3,
@@ -65,7 +114,7 @@ async function retryWithBackoff<T>(
 
 export async function POST(req: NextRequest) {
     try {
-        const { message } = await req.json();
+        const { message, isFinal } = await req.json();
         
         if (!message || !Array.isArray(message)) {
             return NextResponse.json({ error: "Invalid message format" }, { status: 400 });
@@ -92,11 +141,11 @@ export async function POST(req: NextRequest) {
                         messages: [
                             {
                                 role: 'system',
-                                content: PROMPT,
+                                content: isFinal ? FINAL_PROMPT : PROMPT,
                             },
                             ...message
                         ],
-                        max_tokens: 1000,
+                        max_tokens: isFinal ? 3000 : 1000,
                         temperature: 0.7,
                     });
                 });
