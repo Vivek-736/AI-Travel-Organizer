@@ -30,11 +30,66 @@ export default function RootLayout({
         layout: {
           unsafe_disableDevelopmentModeWarnings: true,
         },
+        variables: {
+          colorPrimary: "#2563eb",
+          colorBackground: "#ffffff",
+          colorInputBackground: "#f8fafc",
+          colorInputText: "#1e293b",
+          colorText: "#1e293b",
+          colorTextSecondary: "#64748b",
+          colorSuccess: "#059669",
+          colorWarning: "#d97706",
+          colorDanger: "#dc2626",
+          borderRadius: "0.5rem",
+        },
+        elements: {
+          formButtonPrimary: {
+            backgroundColor: "#2563eb",
+            "&:hover": {
+              backgroundColor: "#1d4ed8",
+            },
+            "&:active": {
+              backgroundColor: "#1e40af",
+            },
+          },
+          card: {
+            boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+          },
+          headerTitle: {
+            color: "#1e293b",
+          },
+          headerSubtitle: {
+            color: "#64748b",
+          },
+          socialButtonsBlockButton: {
+            backgroundColor: "#f8fafc",
+            border: "1px solid #e2e8f0",
+            "&:hover": {
+              backgroundColor: "#f1f5f9",
+            },
+          },
+          formFieldInput: {
+            backgroundColor: "#f8fafc",
+            border: "1px solid #e2e8f0",
+            "&:focus": {
+              borderColor: "#2563eb",
+              boxShadow: "0 0 0 3px rgb(37 99 235 / 0.1)",
+            },
+          },
+          footerActionLink: {
+            color: "#2563eb",
+            "&:hover": {
+              color: "#1d4ed8",
+            },
+          },
+        },
       }}
     >
       <html lang="en">
         <body className={`${poppins.className} antialiased`}>
-          <ConvexClientProvider>{children}</ConvexClientProvider>
+          <ConvexClientProvider>
+            {children}
+          </ConvexClientProvider>
         </body>
       </html>
     </ClerkProvider>
