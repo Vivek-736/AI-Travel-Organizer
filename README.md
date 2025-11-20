@@ -73,14 +73,4 @@ npm run dev
 
 Contributions are welcome! Please feel free to submit a Pull Request.
 
-## 📄 License
-
-This project is licensed under the MIT License.
-
-## 📧 Contact
-
-For questions or support, please open an issue on GitHub.
-
----
-
 > *Your intelligent companion for seamless travel planning* ✈️
