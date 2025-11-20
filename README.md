@@ -224,11 +224,6 @@ ai-travel-organizer/
 
 ---
 
-## 🌟 Screenshots
-
-> *Coming soon - Add your app screenshots here*
-
----
 
 ## 🔑 API Keys Setup
 
@@ -270,12 +265,6 @@ We welcome contributions! Here's how you can help:
 
 ---
 
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
 ## 👨‍💻 Author
 
 **Vivek**
@@ -297,8 +286,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ### ✈️ *Start Planning Your Next Adventure Today!*
 
-**Made with ❤️ and AI**
+**Made with ❤️ and AI by Vivek**
 
-[⭐ Star this repo](https://github.com/Vivek-736/AI-Travel-Organizer) if you find it helpful!
+⭐ Star this repo if you find it helpful!
 
 </div>
