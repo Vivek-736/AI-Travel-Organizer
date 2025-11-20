@@ -1,13 +1,13 @@
 'use client';
 
 import ChatBox from '@/components/ChatBox'
-import React, { useState } from 'react'
+import React, { useState, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useMutation } from 'convex/react'
 import { api } from '@/convex/_generated/api'
 import { useUser } from '@clerk/nextjs'
 
-const CreateTripPage = () => {
+const CreateTripContent = () => {
     const searchParams = useSearchParams()
     const router = useRouter()
     const { user } = useUser()
@@ -25,13 +25,11 @@ const CreateTripPage = () => {
         try {
             setIsSaving(true)
             
-            // Validate trip plan structure
             if (!tripPlan.destination && !tripPlan.hotels && !tripPlan.itinerary) {
                 console.error('Invalid trip data structure')
                 return
             }
 
-            // Save to Convex
             const tripId = await createTrip({
                 userId: user.id,
                 userEmail: user.primaryEmailAddress?.emailAddress || '',
@@ -46,7 +44,6 @@ const CreateTripPage = () => {
 
             console.log('Trip saved with ID:', tripId)
             
-            // Redirect to trip view page
             router.push(`/trip/${tripId}`)
             
         } catch (error) {
@@ -58,9 +55,7 @@ const CreateTripPage = () => {
 
     return (
         <div className='relative h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100'>
-            {/* Main Container */}
             <div className='relative z-10 h-full flex flex-col max-w-5xl mx-auto'>
-                {/* Header */}
                 <div className='px-6 py-4 border-b bg-white/80 backdrop-blur-sm'>
                     <div className='flex items-center justify-between'>
                         <div>
@@ -78,13 +73,24 @@ const CreateTripPage = () => {
                     </div>
                 </div>
 
-                {/* Chat Area */}
                 <ChatBox 
                     initialMessage={initialMessage || undefined}
                     onTripComplete={handleTripComplete}
                 />
             </div>
         </div>
+    )
+}
+
+const CreateTripPage = () => {
+    return (
+        <Suspense fallback={
+            <div className='relative h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 flex items-center justify-center'>
+                <div className='animate-spin rounded-full h-8 w-8 border-4 border-primary border-t-transparent'></div>
+            </div>
+        }>
+            <CreateTripContent />
+        </Suspense>
     )
 }
 
