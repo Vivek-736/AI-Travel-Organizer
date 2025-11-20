@@ -57,25 +57,39 @@ const CreateTripPage = () => {
     }
 
     return (
-        <div className='min-h-screen px-4 md:px-10 py-6'>
-            <div className='grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-[85vh]'>
-                {/* Left Side - Chat */}
-                <div className='flex flex-col'>
-                    <ChatBox 
-                        initialMessage={initialMessage || undefined}
-                        onTripComplete={handleTripComplete}
-                    />
-                    {isSaving && (
-                        <div className='mt-4 text-center'>
-                            <p className='text-primary animate-pulse'>Saving your trip...</p>
-                        </div>
-                    )}
-                </div>
-
-                {/* Right Side - Globe */}
-                <div className='hidden lg:flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8'>
+        <div className='relative h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100'>
+            {/* Background Globe - Subtle */}
+            <div className='absolute inset-0 opacity-10 pointer-events-none hidden lg:block'>
+                <div className='absolute right-0 top-1/2 -translate-y-1/2 scale-150'>
                     <Globe3D />
                 </div>
+            </div>
+
+            {/* Main Container */}
+            <div className='relative z-10 h-full flex flex-col max-w-5xl mx-auto'>
+                {/* Header */}
+                <div className='px-6 py-4 border-b bg-white/80 backdrop-blur-sm'>
+                    <div className='flex items-center justify-between'>
+                        <div>
+                            <h1 className='text-2xl font-bold font-[family-name:var(--font-instrument-serif)] text-gray-900'>
+                                ✈️ Plan Your Trip
+                            </h1>
+                            <p className='text-sm text-gray-500 mt-1'>Let me help you create the perfect itinerary</p>
+                        </div>
+                        {isSaving && (
+                            <div className='flex items-center gap-2 text-primary'>
+                                <div className='animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent'></div>
+                                <span className='text-sm font-medium'>Saving your trip...</span>
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* Chat Area */}
+                <ChatBox 
+                    initialMessage={initialMessage || undefined}
+                    onTripComplete={handleTripComplete}
+                />
             </div>
         </div>
     )

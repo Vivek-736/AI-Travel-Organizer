@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { Jost, Instrument_Serif } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ConvexClientProvider } from "./ConvexClientProvider";
+import Header from "@/components/Header";
 
 const jost = Jost({
   subsets: ["latin"],
@@ -96,7 +97,10 @@ export default function RootLayout({
     >
       <html lang="en">
         <body className={`${jost.variable} ${instrumentSerif.variable} antialiased`}>
-          <ConvexClientProvider>{children}</ConvexClientProvider>
+          <ConvexClientProvider>
+            <Header />
+            {children}
+          </ConvexClientProvider>
         </body>
       </html>
     </ClerkProvider>

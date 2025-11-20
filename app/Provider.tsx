@@ -1,6 +1,5 @@
 'use client';
 
-import Header from '@/components/Header'
 import { UserDetailContext } from '@/context/UserDetailContext';
 import { api } from '@/convex/_generated/api'
 import { useUser } from '@clerk/nextjs';
@@ -33,10 +32,7 @@ function Provider({ children }: { children: React.ReactNode }) {
 
     return (
         <UserDetailContext.Provider value={{ userDetail, setUserDetail }}>
-            <div>
-                <Header />
-                {children}
-            </div>
+            {children}
         </UserDetailContext.Provider>
     )
 }

@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Button } from './ui/button'
 import { SignInButton, UserButton, useUser } from '@clerk/nextjs';
 import { History } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 
 const MenuOptions = [
     {
@@ -25,6 +26,12 @@ const MenuOptions = [
 const Header = () => {
     const { user } = useUser();
     const [isOpen, setIsOpen] = useState(false);
+    const pathname = usePathname();
+
+    // Hide header on create-trip page
+    if (pathname === '/create-trip') {
+        return null;
+    }
 
     return (
         <div className='relative flex justify-between items-center p-4'>
