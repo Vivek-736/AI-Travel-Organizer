@@ -4,7 +4,8 @@ import React, { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Button } from './ui/button'
-import { SignInButton, useUser } from '@clerk/nextjs';
+import { SignInButton, UserButton, useUser } from '@clerk/nextjs';
+import { History } from 'lucide-react';
 
 const MenuOptions = [
     {
@@ -44,11 +45,20 @@ const Header = () => {
                 <SignInButton mode='modal'>
                     <Button className='cursor-pointer md:block hidden'>Get Started</Button>
                 </SignInButton>) : (
-                <Link href='/create-trip'>
-                    <Button className='cursor-pointer md:block hidden'>
-                        Create Trip
-                    </Button>
-                </Link>
+                <div className='hidden md:flex items-center gap-3'>
+                    <Link href='/my-trips'>
+                        <Button variant="outline" className='gap-2 cursor-pointer'>
+                            <History className='w-4 h-4' />
+                            My Trips
+                        </Button>
+                    </Link>
+                    <Link href='/create-trip'>
+                        <Button className='cursor-pointer'>
+                            Create Trip
+                        </Button>
+                    </Link>
+                    <UserButton afterSignOutUrl="/" />
+                </div>
             )}
             
             <button name='menu-toggle' title='Menu Toggle'
@@ -72,11 +82,19 @@ const Header = () => {
                     <SignInButton mode='modal'>
                         <Button>Get Started</Button>
                     </SignInButton>) : (
-                        <Link href='/create-trip'>
-                            <Button>
-                                Create Trip
-                            </Button>
-                        </Link>
+                        <>
+                            <Link href='/my-trips' onClick={() => setIsOpen(false)}>
+                                <Button variant="outline" className='gap-2'>
+                                    <History className='w-4 h-4' />
+                                    My Trips
+                                </Button>
+                            </Link>
+                            <Link href='/create-trip' onClick={() => setIsOpen(false)}>
+                                <Button>
+                                    Create Trip
+                                </Button>
+                            </Link>
+                        </>
                     )}
                 </div>
             )}

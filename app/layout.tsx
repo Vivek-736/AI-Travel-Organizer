@@ -1,14 +1,22 @@
-import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
 import "./globals.css";
+import type { Metadata } from "next";
+import { Jost, Instrument_Serif } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ConvexClientProvider } from "./ConvexClientProvider";
 
-const poppins = Poppins({
+const jost = Jost({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-poppins",
-});
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jost",
+})
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-instrument-serif",
+})
 
 export const metadata: Metadata = {
   title: "VagaBond - AI Travel Organizer",
@@ -53,7 +61,8 @@ export default function RootLayout({
             },
           },
           card: {
-            boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+            boxShadow:
+              "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
           },
           headerTitle: {
             color: "#1e293b",
@@ -86,10 +95,8 @@ export default function RootLayout({
       }}
     >
       <html lang="en">
-        <body className={`${poppins.className} antialiased`}>
-          <ConvexClientProvider>
-            {children}
-          </ConvexClientProvider>
+        <body className={`${jost.variable} ${instrumentSerif.variable} antialiased`}>
+          <ConvexClientProvider>{children}</ConvexClientProvider>
         </body>
       </html>
     </ClerkProvider>

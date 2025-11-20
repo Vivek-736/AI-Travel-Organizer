@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import OpenAI from "openai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
-const openai = new OpenAI({
-    baseURL: "https://openrouter.ai/api/v1",
-    apiKey: process.env.OPENROUTER_API_KEY,
-});
+const genAI = new GoogleGenerativeAI(process.env.NEXT_PUBLIC_GEMINI_API_KEY || "");
 
 const PROMPT = `You are an AI Trip Planner Agent. Your goal is to help the user plan a trip by asking one relevant trip-related question at a time.
 
@@ -80,38 +77,6 @@ Output Schema:
   }
 }`;
 
-async function retryWithBackoff<T>(
-    fn: () => Promise<T>,
-    maxRetries: number = 3,
-    baseDelay: number = 1000
-): Promise<T> {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let lastError: any;
-    
-    for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        try {
-            return await fn();
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        } catch (error: any) {
-            lastError = error;
-            
-            if (error.status && error.status >= 400 && error.status < 500 && error.status !== 429) {
-                throw error;
-            }
-            
-            if (attempt === maxRetries) {
-                throw error;
-            }
-
-            const delay = baseDelay * Math.pow(2, attempt);
-            console.log(`Attempt ${attempt + 1} failed, retrying in ${delay}ms...`);
-            await new Promise(resolve => setTimeout(resolve, delay));
-        }
-    }
-    
-    throw lastError;
-}
-
 export async function POST(req: NextRequest) {
     try {
         const { message, isFinal } = await req.json();
@@ -120,110 +85,118 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: "Invalid message format" }, { status: 400 });
         }
 
-        const models = [
-            "openai/gpt-3.5-turbo",
-            "meta-llama/llama-3.1-8b-instruct:free",
-            "microsoft/wizardlm-2-8x22b:nitro",
-            "openai/gpt-oss-20b:free"
-        ];
+        const model = genAI.getGenerativeModel({ 
+            model: "gemini-2.0-flash",
+            generationConfig: {
+                temperature: 0.7,
+                maxOutputTokens: isFinal ? 8000 : 1000,
+                responseMimeType: "application/json",
+            },
+            systemInstruction: {
+                role: "user",
+                parts: [{ text: isFinal ? FINAL_PROMPT : PROMPT }],
+            },
+        });
 
-        let completion;
-        let lastError;
+        // Convert message format to Gemini format
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const chatHistory = message.slice(0, -1).map((msg: any) => ({
+            role: msg.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: msg.content }],
+        }));
 
-        for (const model of models) {
-            try {
-                console.log(`Trying model: ${model}`);
-                
-                completion = await retryWithBackoff(async () => {
-                    return await openai.chat.completions.create({
-                        model: model,
-                        response_format: { type: 'json_object' },
-                        messages: [
-                            {
-                                role: 'system',
-                                content: isFinal ? FINAL_PROMPT : PROMPT,
-                            },
-                            ...message
-                        ],
-                        max_tokens: isFinal ? 3000 : 1000,
-                        temperature: 0.7,
-                    });
-                });
-
-                console.log(`Successfully used model: ${model}`);
-                break;
-                
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            } catch (error: any) {
-                console.error(`Model ${model} failed:`, error.message);
-                lastError = error;
-                
-                if (error.status === 503 || error.status === 502) {
-                    continue;
-                }
-                
-                if (error.status >= 500) {
-                    continue;
-                }
-
-                break;
-            }
-        }
-
-        if (!completion) {
-            console.error("All models failed:", lastError);
-            return NextResponse.json({ 
-                error: "All AI models are currently unavailable. Please try again in a moment.",
-                details: lastError?.message || "Service temporarily unavailable"
-            }, { status: 503 });
-        }
-
-        const responseMessage = completion.choices[0].message;
-        
-        if (!responseMessage.content) {
-            return NextResponse.json({ error: "No response content received" }, { status: 500 });
-        }
+        const lastMessage = message[message.length - 1];
 
         try {
-            const parsedResponse = JSON.parse(responseMessage.content);
+            const chat = model.startChat({
+                history: chatHistory,
+            });
 
-            if (!parsedResponse.resp || !parsedResponse.ui) {
+            const result = await chat.sendMessage(lastMessage.content);
+            const responseText = result.response.text();
+
+            console.log('Gemini response:', responseText);
+
+            // Check if response is complete
+            if (!responseText || responseText.trim() === '') {
+                return NextResponse.json({ 
+                    error: "Empty response from AI",
+                    details: "The AI returned an empty response"
+                }, { status: 500 });
+            }
+
+            try {
+                const parsedResponse = JSON.parse(responseText);
+
+                // For regular chat responses
+                if (!isFinal) {
+                    if (!parsedResponse.resp || !parsedResponse.ui) {
+                        return NextResponse.json({
+                            resp: parsedResponse.resp || responseText,
+                            ui: parsedResponse.ui || "Final"
+                        });
+                    }
+                    return NextResponse.json(parsedResponse);
+                }
+
+                // For final trip plan
+                if (isFinal) {
+                    if (!parsedResponse.trip_plan) {
+                        return NextResponse.json({ 
+                            error: "Invalid trip plan format",
+                            details: "Missing trip_plan in response"
+                        }, { status: 500 });
+                    }
+                    return NextResponse.json(parsedResponse);
+                }
+                
+                return NextResponse.json(parsedResponse);
+            } catch (parseError) {
+                console.error("Failed to parse JSON response:", parseError);
+                console.error("Raw response:", responseText);
+                
+                // Try to find if JSON is truncated
+                if (responseText.includes('{') && !responseText.trim().endsWith('}')) {
+                    return NextResponse.json({ 
+                        error: "Response was truncated. Please try again with a simpler request.",
+                        details: "JSON parsing failed - response incomplete"
+                    }, { status: 500 });
+                }
+                
                 return NextResponse.json({
-                    resp: parsedResponse.resp || responseMessage.content,
-                    ui: parsedResponse.ui || "Final"
-                });
+                    error: "Failed to parse AI response",
+                    details: parseError instanceof Error ? parseError.message : "Unknown parsing error"
+                }, { status: 500 });
+            }
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        } catch (error: any) {
+            console.error("Gemini API error:", error);
+            
+            let errorMessage = "An error occurred while processing your request.";
+            let statusCode = 500;
+            
+            if (error.message?.includes('quota')) {
+                errorMessage = "API quota exceeded. Please try again later.";
+                statusCode = 429;
+            } else if (error.message?.includes('safety')) {
+                errorMessage = "Request blocked by safety filters. Please rephrase your message.";
+                statusCode = 400;
             }
             
-            return NextResponse.json(parsedResponse);
-        } catch (parseError) {
-            console.error("Failed to parse JSON response:", parseError);
-            return NextResponse.json({
-                resp: responseMessage.content,
-                ui: "Final"
-            });
+            return NextResponse.json({ 
+                error: errorMessage,
+                details: error.message
+            }, { status: statusCode });
         }
         
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
         console.error("Error:", error);
         
-        let errorMessage = "An error occurred while processing your request.";
-        let statusCode = 500;
-        
-        if (error.status === 503) {
-            errorMessage = "The AI service is temporarily unavailable. Please try again in a moment.";
-            statusCode = 503;
-        } else if (error.status === 429) {
-            errorMessage = "Rate limit exceeded. Please wait a moment before trying again.";
-            statusCode = 429;
-        } else if (error.status === 401) {
-            errorMessage = "Authentication failed. Please check your API key.";
-            statusCode = 401;
-        }
-        
         return NextResponse.json({ 
-            error: errorMessage,
+            error: "An error occurred while processing your request.",
             details: error.message
-        }, { status: statusCode });
+        }, { status: 500 });
     }
 }

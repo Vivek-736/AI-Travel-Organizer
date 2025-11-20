@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react'
+import React, { useState } from 'react'
 import { Textarea } from './ui/textarea'
 import { Button } from './ui/button'
 import { ArrowDown, Globe2, Hotel, Landmark, Plane, Send } from 'lucide-react'
@@ -11,9 +11,19 @@ import { useRouter } from 'next/navigation';
 const Hero = () => {
     const { user } = useUser();
     const router = useRouter();
+    const [userMessage, setUserMessage] = useState('');
 
     const onSend = () => {
-        router.push('/create-trip');
+        if (userMessage.trim()) {
+            router.push(`/create-trip?message=${encodeURIComponent(userMessage.trim())}`);
+        }
+    }
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            onSend();
+        }
     }
 
     const suggestions = [
@@ -38,7 +48,7 @@ const Hero = () => {
     return (
         <div className='mt-24 w-full flex justify-center'>
             <div className='max-w-4xl w-full text-center space-y-6'>
-                <h2 className='text-xl md:text-5xl font-bold'>
+                <h2 className='text-xl md:text-5xl font-bold font-[family-name:var(--font-instrument-serif)]'>
                     Hey! I am your <span className='text-primary'>Travel Organizer</span>
                 </h2>
 
@@ -51,9 +61,17 @@ const Hero = () => {
                         <Textarea 
                             placeholder='Create a trip from Vizag to Hyderabad'
                             className='w-full h-28 bg-transparent border-none focus-visible:ring-0 shadow-none resize-none'
+                            value={userMessage}
+                            onChange={(e) => setUserMessage(e.target.value)}
+                            onKeyPress={handleKeyPress}
                         />
                         {user ? (
-                            <Button size={'icon'} className='absolute bottom-6 right-6 cursor-pointer hover:bg-blue-800' onClick={() => onSend()}>
+                            <Button 
+                                size={'icon'} 
+                                className='absolute bottom-6 right-6 cursor-pointer hover:bg-blue-800' 
+                                onClick={() => onSend()}
+                                disabled={!userMessage.trim()}
+                            >
                                 <Send className='h-4 w-4' />
                             </Button>
                         ) : (

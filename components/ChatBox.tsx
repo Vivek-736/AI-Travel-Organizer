@@ -16,12 +16,18 @@ type Message = {
     ui?: string;
 }
 
-const ChatBox = () => {
+interface ChatBoxProps {
+    initialMessage?: string;
+    onTripComplete?: (tripData: any) => void;
+}
+
+const ChatBox = ({ initialMessage, onTripComplete }: ChatBoxProps) => {
     const [messages, setMessages] = useState<Message[]>([]);
     const [userInput, setUserInput] = useState<string>("");
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
     const [isFinal, setIsFinal] = useState<boolean>(false);
+    const [hasInitialized, setHasInitialized] = useState<boolean>(false);
 
     const onSend = async (customInput?: string) => {
         const inputToSend = customInput || userInput;
@@ -99,6 +105,15 @@ const ChatBox = () => {
         onSend(selectedValue);
     }
 
+    // Auto-send initial message
+    useEffect(() => {
+        if (initialMessage && !hasInitialized && messages.length === 0) {
+            setHasInitialized(true);
+            onSend(initialMessage);
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [initialMessage, hasInitialized, messages.length]);
+
     const RenderGenerativeUI = (ui: string) => {
         switch(ui) {
             case 'budget':
@@ -137,10 +152,15 @@ const ChatBox = () => {
 
                 setMessages(prev => [...prev, {
                 role: 'assistant',
-                content: result?.data?.resp,
-                ui: result?.data?.ui
+                content: JSON.stringify(result.data.trip_plan, null, 2),
+                ui: 'completed'
                 }]);
                 console.log('Trip Plan:', result.data);
+                
+                // Call callback with trip data
+                if (onTripComplete && result.data.trip_plan) {
+                    onTripComplete(result.data.trip_plan);
+                }
             })
             .catch(error => {
                 let errorMessage = "Something went wrong. Please try again.";
