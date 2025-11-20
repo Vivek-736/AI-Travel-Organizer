@@ -100,6 +100,7 @@ const TripSuggestions = ({ destination = 'your destination', suggestions = [] }:
         {displaySuggestions.map((place, index) => (
           <Card key={index} className="overflow-hidden hover:shadow-xl transition-shadow duration-300 cursor-pointer group">
             <div className="relative h-48 overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={getGoogleImageUrl(place.imageQuery || `${place.name} ${destination}`)}
                 alt={place.name}

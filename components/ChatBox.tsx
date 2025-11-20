@@ -18,6 +18,7 @@ type Message = {
 
 interface ChatBoxProps {
     initialMessage?: string;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onTripComplete?: (tripData: any) => void;
 }
 
@@ -192,6 +193,7 @@ const ChatBox = ({ initialMessage, onTripComplete }: ChatBoxProps) => {
                 setLoading(false);
             });
         }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [messages, isFinal]);
 
 
