@@ -58,13 +58,6 @@ const CreateTripPage = () => {
 
     return (
         <div className='relative h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100'>
-            {/* Background Globe - Subtle */}
-            <div className='absolute inset-0 opacity-10 pointer-events-none hidden lg:block'>
-                <div className='absolute right-0 top-1/2 -translate-y-1/2 scale-150'>
-                    <Globe3D />
-                </div>
-            </div>
-
             {/* Main Container */}
             <div className='relative z-10 h-full flex flex-col max-w-5xl mx-auto'>
                 {/* Header */}

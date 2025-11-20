@@ -121,6 +121,11 @@ const TripPage = ({ params }: TripPageProps) => {
                                         alt={hotel.hotel_name}
                                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                                         loading="lazy"
+                                        onError={(e) => {
+                                            const target = e.target as HTMLImageElement;
+                                            target.onerror = null;
+                                            target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(hotel.hotel_name)}&size=800&background=2563eb&color=fff&bold=true&format=svg`;
+                                        }}
                                     />
                                     <div className="absolute top-4 right-4 bg-white px-3 py-1 rounded-full shadow-lg">
                                         <div className="flex items-center gap-1">
@@ -210,6 +215,11 @@ const TripPage = ({ params }: TripPageProps) => {
                                                     alt={activity.place_name}
                                                     className="w-24 h-24 object-cover rounded-lg flex-shrink-0"
                                                     loading="lazy"
+                                                    onError={(e) => {
+                                                        const target = e.target as HTMLImageElement;
+                                                        target.onerror = null;
+                                                        target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(activity.place_name)}&size=400&background=10b981&color=fff&bold=true&format=svg`;
+                                                    }}
                                                 />
                                                 <div className="flex-1 space-y-2">
                                                     <h4 className="font-bold text-gray-900">{activity.place_name}</h4>

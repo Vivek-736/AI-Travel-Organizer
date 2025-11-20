@@ -55,12 +55,14 @@ const ChatBox = ({ initialMessage, onTripComplete }: ChatBoxProps) => {
                 throw new Error(result.data.error);
             }
 
-            // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-            !isFinal && setMessages((prev: Message[]) => [...prev, {
-                role: 'assistant',
-                content: result?.data?.resp,
-                ui: result?.data?.ui
-            }]);
+            // Only add AI response if not in final mode
+            if (!isFinal) {
+                setMessages((prev: Message[]) => [...prev, {
+                    role: 'assistant',
+                    content: result?.data?.resp,
+                    ui: result?.data?.ui
+                }]);
+            }
             
             // Reset initial message flag after first response
             if (isInitialMessage) {
