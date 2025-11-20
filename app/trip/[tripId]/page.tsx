@@ -11,15 +11,16 @@ import { useRouter } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 
 interface TripPageProps {
-    params: {
+    params: Promise<{
         tripId: string;
-    };
+    }>;
 }
 
 const TripPage = ({ params }: TripPageProps) => {
+    const { tripId } = React.use(params);
     const router = useRouter();
     const trip = useQuery(api.trips.getTripById, { 
-        tripId: params.tripId as Id<"Trips"> 
+        tripId: tripId as Id<"Trips"> 
     });
 
     if (!trip) {
@@ -184,7 +185,6 @@ const TripPage = ({ params }: TripPageProps) => {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     {dayPlan.activities.map((activity, actIndex) => {
                                         const getActivityImage = () => {
-                                            // Use a diverse collection of travel and landmark images
                                             const activityImageIds = [
                                                 '1469854523086-cc02fe5d8800', // landmark/monument
                                                 '1476514525535-07fb3b4ae5f1', // beach
