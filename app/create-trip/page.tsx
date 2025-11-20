@@ -1,7 +1,6 @@
 'use client';
 
 import ChatBox from '@/components/ChatBox'
-import Globe3D from '@/components/Globe3D'
 import React, { useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useMutation } from 'convex/react'
@@ -17,6 +16,7 @@ const CreateTripPage = () => {
     
     const createTrip = useMutation(api.trips.createTrip)
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const handleTripComplete = async (tripPlan: any) => {
         console.log('Trip completed:', tripPlan)
         
