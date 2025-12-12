@@ -197,34 +197,6 @@ Ensure you have the following installed:
 
 ---
 
-## 📂 Project Structure
-
-```
-ai-travel-organizer/
-├── app/
-│   ├── (auth)/              # Authentication routes
-│   ├── api/                 # API routes (Gemini integration)
-│   ├── create-trip/         # Trip planning chat interface
-│   ├── my-trips/            # User trip history
-│   ├── trip/[tripId]/       # Individual trip view
-│   └── layout.tsx           # Root layout
-├── components/
-│   ├── ui/                  # Shadcn UI components
-│   ├── ChatBox.tsx          # AI chat interface
-│   ├── Globe3D.tsx          # 3D globe animation
-│   ├── Header.tsx           # Navigation header
-│   └── Hero.tsx             # Landing page hero
-├── convex/
-│   ├── schema.ts            # Database schema
-│   └── trips.ts             # Trip CRUD operations
-├── lib/
-│   └── utils.ts             # Utility functions
-└── public/                  # Static assets
-```
-
----
-
-
 ## 🔑 API Keys Setup
 
 ### **Clerk (Authentication)**
@@ -244,41 +216,10 @@ ai-travel-organizer/
 
 ---
 
-## 🤝 Contributing
-
-We welcome contributions! Here's how you can help:
-
-1. **Fork the repository**
-2. **Create a feature branch**
-   ```bash
-   git checkout -b feature/AmazingFeature
-   ```
-3. **Commit your changes**
-   ```bash
-   git commit -m 'Add some AmazingFeature'
-   ```
-4. **Push to the branch**
-   ```bash
-   git push origin feature/AmazingFeature
-   ```
-5. **Open a Pull Request**
-
----
-
 ## 👨‍💻 Author
 
 **Vivek**
 - GitHub: [@Vivek-736](https://github.com/Vivek-736)
-
----
-
-## 🙏 Acknowledgments
-
-- **Google Gemini** for powerful AI capabilities
-- **Convex** for real-time database infrastructure
-- **Clerk** for seamless authentication
-- **Shadcn/ui** for beautiful UI components
-- **Unsplash** for stunning travel imagery
 
 ---
 
