@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
         }
 
         const model = genAI.getGenerativeModel({ 
-            model: "gemini-2.0-flash",
+            model: "gemini-2.5-flash-lite",
             generationConfig: {
                 temperature: 0.7,
                 maxOutputTokens: isFinal ? 8000 : 1000,
